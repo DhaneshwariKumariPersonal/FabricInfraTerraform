@@ -208,6 +208,11 @@ No Power BI / Fabric "tenant admin" role is required if the tenant settings abov
 
 ## Usage
 
+GitHub Actions validation initializes Terraform without the remote backend. Plan
+and apply still use the Azure backend and require an Entra federated identity
+credential whose issuer, audience, and subject exactly match the GitHub OIDC
+token for each job (including the branch, pull request, or environment context).
+
 ```bash
 terraform init
 terraform plan
