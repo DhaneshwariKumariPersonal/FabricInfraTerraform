@@ -1,5 +1,4 @@
-# Composite action: runs `terraform init` (against the configured Azure backend)
-# and then executes the caller-supplied script.
+# Composite action: runs `terraform init` and then executes the caller-supplied script.
 #
 # All env vars (BACKEND_*, ARM_*, FABRIC_*, TF_VAR_*) are inherited from the
 # calling workflow's workflow-level `env:` block. This action does NOT
@@ -9,7 +8,7 @@
 # the Azure DevOps pipeline.
 
 name: 'Terraform step'
-description: 'Sets up Terraform, runs terraform init against the Azure backend, then a caller-supplied script.'
+description: 'Sets up Terraform, initializes Terraform, then runs a caller-supplied script.'
 
 inputs:
   display-name:
@@ -27,6 +26,10 @@ inputs:
     description: 'Terraform version to install.'
     required: false
     default: '1.15.6'
+  init-backend:
+    description: 'Whether to initialize the Azure backend.'
+    required: false
+    default: 'true'
 
 runs:
   using: 'composite'
@@ -40,13 +43,19 @@ runs:
     - name: ${{ inputs.display-name }}
       shell: bash
       working-directory: ${{ inputs.working-directory }}
+      env:
+        INIT_BACKEND: ${{ inputs.init-backend }}
       run: |
         set -euo pipefail
 
-        terraform init -input=false \
-          -backend-config="resource_group_name=${BACKEND_RESOURCE_GROUP}" \
-          -backend-config="storage_account_name=${BACKEND_STORAGE_ACCOUNT}" \
-          -backend-config="container_name=${BACKEND_CONTAINER}" \
-          -backend-config="key=${BACKEND_KEY}"
+        if [[ "$INIT_BACKEND" == 'true' ]]; then
+          terraform init -input=false \
+            -backend-config="resource_group_name=${BACKEND_RESOURCE_GROUP}" \
+            -backend-config="storage_account_name=${BACKEND_STORAGE_ACCOUNT}" \
+            -backend-config="container_name=${BACKEND_CONTAINER}" \
+            -backend-config="key=${BACKEND_KEY}"
+        else
+          terraform init -input=false -backend=false
+        fi
 
         ${{ inputs.script }}
