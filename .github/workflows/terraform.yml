@@ -9,7 +9,7 @@
 #
 # Secrets MUST live in GitHub Secrets (they are encrypted); they are
 # NOT committed here. Create these secrets:
-#   TENANT_ID, SUBSCRIPTION_ID, CLIENT_ID, CLIENT_SECRET, ENTERPRISE_OBJECT_ID
+#   TENANT_ID, SUBSCRIPTION_ID, CLIENT_ID, ENTERPRISE_OBJECT_ID
 #
 # Non-secret values live in GitHub Variables:
 #   BACKEND_RESOURCE_GROUP, BACKEND_STORAGE_ACCOUNT, BACKEND_CONTAINER, BACKEND_KEY,
