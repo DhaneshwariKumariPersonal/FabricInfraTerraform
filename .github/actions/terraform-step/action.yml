@@ -13,7 +13,7 @@ description: 'Sets up Terraform, runs terraform init against the Azure backend, 
 
 inputs:
   display-name:
-    description: 'Friendly name for the step (maps to Azure DevOps displayName).'
+    description: 'Friendly name for the step.'
     required: false
     default: 'Terraform step'
   script:
@@ -40,13 +40,25 @@ runs:
     - name: ${{ inputs.display-name }}
       shell: bash
       working-directory: ${{ inputs.working-directory }}
+      env:
+        TF_STEP_SCRIPT: ${{ inputs.script }}   # passed as data, not pasted into the shell
       run: |
-        set -euo pipefail
+        set -Eeuo pipefail
+        # Name the exact command and exit code that failed
+        trap 'rc=$?; echo "::error title=Terraform step failed::exit ${rc} from: ${BASH_COMMAND}"; exit ${rc}' ERR
 
+        echo "::group::terraform init"
         terraform init -input=false \
           -backend-config="resource_group_name=${BACKEND_RESOURCE_GROUP}" \
           -backend-config="storage_account_name=${BACKEND_STORAGE_ACCOUNT}" \
           -backend-config="container_name=${BACKEND_CONTAINER}" \
           -backend-config="key=${BACKEND_KEY}"
+        echo "::endgroup::"
 
-        ${{ inputs.script }}
+        # Run each line of the caller's script as its own command, so the ERR trap
+        # names the exact line that failed (plan vs show, etc.)
+        while IFS= read -r line || [ -n "$line" ]; do
+          [[ -z "${line// }" || "$line" =~ ^[[:space:]]*# ]] && continue
+          echo "▶ $line"
+          eval "$line"
+        done <<< "$TF_STEP_SCRIPT"
