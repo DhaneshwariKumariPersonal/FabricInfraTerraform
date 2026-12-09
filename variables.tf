@@ -65,14 +65,6 @@ variable "enterprise_object_id" {
   sensitive   = true
 }
 
-variable "client_secret" {
-  description = "Service principal client secret. Required when use_sp = true."
-  type        = string
-  default     = null
-  sensitive   = true
-  ephemeral   = true
-}
-
 variable "domain_name" {
   description = "Name of the domain to create and assign workspaces to"
   type        = string
