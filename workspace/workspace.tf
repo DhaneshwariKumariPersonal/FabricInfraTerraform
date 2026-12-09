@@ -32,11 +32,16 @@ variable "users_role" {
   type        = string
 }
 
-# Create a Fabric workspace with Workspace Identity enabled
+# Create a Fabric workspace with a Workspace Identity (SystemAssigned).
+# The identity is created together with the workspace, so no separate provisioning step is needed.
 resource "fabric_workspace" "workspace" {
   display_name = var.workspace_name
   description  = var.description
   capacity_id  = var.capacity
+
+  identity = {
+    type = "SystemAssigned"
+  }
 }
 
 # Assign users to the admin role for the workspace. This has to be done with the user's object id, 
@@ -95,6 +100,10 @@ resource "fabric_sql_database" "demo" {
 # Outputs are used to retrieve the resource ids of the created resources, which can be used to reference these resources in other modules or for retrieving the resources after deployment.
 output "workspace_id" {
   value = fabric_workspace.workspace.id
+}
+output "workspace_identity_sp_id" {
+  description = "Service principal ID of the workspace identity."
+  value       = fabric_workspace.workspace.identity.service_principal_id
 }
 output "lakehouse_id" {
   value = fabric_lakehouse.lakehouse.id
